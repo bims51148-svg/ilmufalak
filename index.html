@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>IfAstroLab — Ahmad Bimbim</title>
+
+  <style>
+    :root{
+      --bg:#060617; --panel:#0f1724; --accent:#4dd2ff;
+    }
+    html,body{
+      height:100%; margin:0;
+      background:linear-gradient(180deg,#02031a,#071325);
+      color:#e6f0ff;
+      font-family:Inter, Arial, sans-serif;
+      overflow-x:hidden;
+    }
+
+    /* ---------------------- LOADING SCREEN ---------------------- */
+    #loader{
+      position:fixed; inset:0;
+      display:flex; align-items:center; justify-content:center;
+      background:#020312;
+      z-index:9999;
+      transition:opacity .5s ease;
+    }
+    #loader.hide{ opacity:0; pointer-events:none; }
+
+    .spin{
+      width:48px;height:48px;
+      border:4px solid rgba(255,255,255,0.2);
+      border-top:4px solid var(--accent);
+      border-radius:50%;
+      animation:spin 1s linear infinite;
+    }
+    @keyframes spin{ 0%{transform:rotate(0)}100%{transform:rotate(360deg)} }
+
+    header{
+      padding:16px 18px;
+      text-align:center;
+      font-size:20px;
+      font-weight:700;
+      color:var(--accent);
+      letter-spacing:0.5px;
+    }
+
+    .wrap{max-width:1100px; margin:10px auto; padding:12px;}
+
+    .top{display:flex; gap:12px; align-items:center; justify-content:space-between; flex-wrap:wrap;}
+    .menu{display:flex; gap:8px; flex-wrap:wrap;}
+
+    .menu button{
+      background:#0b2340;
+      border:1px solid #193557;
+      color:white;
+      padding:12px 16px;
+      border-radius:10px;
+      cursor:pointer;
+      font-size:14px;
+      font-weight:600;
+      letter-spacing:0.3px;
+      transition:0.15s;
+    }
+    .menu button:hover{
+      transform:translateY(-3px);
+      box-shadow:0 8px 20px rgba(13,61,110,0.25);
+    }
+
+    .layout{
+      display:grid;
+      grid-template-columns:520px 1fr;
+      gap:14px;
+      margin-top:14px;
+    }
+
+    .panel{
+      background:var(--panel);
+      padding:14px;
+      border-radius:12px;
+      box-shadow:0 8px 26px rgba(0,0,0,0.45);
+    }
+
+    #renderArea{
+      width:100%; height:540px;
+      border-radius:10px; overflow:hidden; background:#000;
+    }
+
+    .control-row{display:flex; gap:8px; margin-top:10px; flex-wrap:wrap}
+    .control-row button{
+      padding:8px 12px; border-radius:8px;
+      background:#0e2b4f; border:1px solid #254a70;
+      color:white; cursor:pointer; font-size:13px;
+    }
+    .control-row button:hover{background:#134066}
+
+    #infoBox{height:540px; overflow:auto}
+    h2{margin:4px 0 10px 0; color:var(--accent)}
+    .explain{font-size:14px; color:#d6e6ff; line-height:1.55}
+    .small{font-size:13px; opacity:0.85}
+
+    footer{margin-top:14px; text-align:center; color:#95a7c5; font-size:13px}
+    .watermark{position:fixed; right:10px; bottom:8px; opacity:0.45; font-size:13px}
+
+    /* HP mode */
+    @media(max-width:980px){
+      .layout{grid-template-columns:1fr}
+      #renderArea{height:380px}
+      #infoBox{height:auto}
+      .menu button{flex:1; text-align:center}
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Loading -->
+  <div id="loader"><div class="spin"></div></div>
+
+  <header>IfAstroLab — Project Ilmu Falak · by Ahmad Bimbim</header>
+
+  <div class="wrap">
+    <div class="top">
+      <div class="small">Klik fitur untuk menampilkan simulasi atau materi edukasi.</div>
+
+      <div class="menu">
+        <button id="btnSolar">Simulasi 3D Tata Surya</button>
+        <button id="btnMoon">Fase Bulan</button>
+        <button id="btnQibla">Arah Kiblat</button>
+        <button id="btnSun">Posisi Matahari</button>
+        <button id="btnCalendar">Kalender</button>
+        <button id="btnStars">Planetarium Mini</button>
+        <button id="btnFS">Fullscreen</button>
+      </div>
+    </div>
+
+    <div class="layout">
+      <div class="panel">
+        <div id="renderArea"></div>
+
+        <div class="control-row">
+          <div class="badge small" id="statusBadge">Status: Idle</div>
+          <button id="btnReset">Reset View</button>
+          <button id="btnPause">Pause</button>
+        </div>
+      </div>
+
+      <div class="panel" id="infoBox">
+        <h2>Petunjuk & Penjelasan</h2>
+        <div id="explainText" class="explain">
+          Pilih tombol di atas untuk menampilkan simulasi atau materi edukasi astronomi.
+        </div>
+      </div>
+    </div>
+
+    <footer class="small">© Ahmad Bimbim — IF AstroLab</footer>
+  </div>
+
+  <div class="watermark">© Ahmad Bimbim — IF AstroLab</div>
+
+  <script>
+    // Hilangkan loading setelah 1 detik
+    window.onload = () => {
+      setTimeout(()=> document.getElementById('loader').classList.add('hide'), 800);
+    };
+
+    // Fullscreen
+    document.getElementById("btnFS").addEventListener("click", () => {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen();
+      } else {
+        document.exitFullscreen();
+      }
+    });
+  </script>
+
+  <!-- three.js + main.js kamu -->
+  <script type="module" src="https://unpkg.com/three@0.152.2/build/three.module.js"></script>
+  <script type="module" src="/src/main.js"></script>
+
+</body>
+</html>
